@@ -56,6 +56,9 @@ class Scene:
             for plan_id in planning.keys():
                 self.dynamic_gaussians[plan_id] = ObjModel(args.model.sh_degree, feat_mutable=False)
 
+        # Ensure attribute exists for render paths that expect it
+        self.unicycles = {}
+
         if not self.loaded_iter:
             shutil.copyfile(scene_info.ply_path, os.path.join(self.model_path, "input.ply"))
             shutil.copyfile(os.path.join(args.source_path, 'meta_data.json'), os.path.join(self.model_path, 'meta_data.json'))

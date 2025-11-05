@@ -46,8 +46,12 @@ def training(cfg):
     for iid, dynamic_gaussian in scene.dynamic_gaussians.items():
         dynamic_gaussian.training_setup(cfg.opt)
     
-    if cfg.unicycle:
-        unicycles = create_unicycle_model(scene.getTrainCameras(), cfg.model_path, cfg.uc_fit_iter, cfg.uc_opt_pos, cfg.data_type)
+    unicycle_flag = bool(cfg.get("unicycle", False))
+    uc_opt_pos = bool(cfg.get("uc_opt_pos", False))
+    uc_fit_iter = int(cfg.get("uc_fit_iter", 0))
+
+    if unicycle_flag:
+        unicycles = create_unicycle_model(scene.getTrainCameras(), cfg.model_path, uc_fit_iter, uc_opt_pos, cfg.data_type)
     else:
         unicycles = {}
 
@@ -137,7 +141,7 @@ def training(cfg):
             loss += distort_3d_loss
 
         reg_loss = 0
-        if cfg.uc_opt_pos and (len(unicycles) > 0) and (1000 < iteration) and (iteration < 15000):
+        if uc_opt_pos and (len(unicycles) > 0) and (1000 < iteration) and (iteration < 15000):
             for track_id, unicycle_pkg in unicycles.items():
                 model = unicycle_pkg['model']
                 reg_loss += 1e-3 * model.reg_loss() + 1e-4 * model.pos_loss()
@@ -195,7 +199,7 @@ def training(cfg):
                     dynamic_gaussian.optimizer.step()
                     dynamic_gaussian.optimizer.zero_grad(set_to_none = True)
 
-                if cfg.unicycle and cfg.uc_opt_pos and iteration > 1000:
+                if unicycle_flag and uc_opt_pos and iteration > 1000:
                     for track_id, unicycle_pkg in unicycles.items():
                         unicycle_optimizer = unicycle_pkg['optimizer']
                         unicycle_optimizer.step()

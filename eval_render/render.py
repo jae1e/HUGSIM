@@ -74,6 +74,8 @@ def render_set(name:str, scene:Scene, background:torch.Tensor):
         paths[path_name] = path
         makedirs(path, exist_ok=True)
 
+    print("Paths: ", paths)
+
     if name == 'train':
         views = scene.getTrainCameras()
     else:
